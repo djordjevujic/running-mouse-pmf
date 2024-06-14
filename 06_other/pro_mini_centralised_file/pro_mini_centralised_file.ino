@@ -137,7 +137,7 @@ void setup() {
 }
 
 void loop()
-{
+{         
   #ifdef DEBUG
     uart_read_msg();
   #endif
@@ -214,7 +214,7 @@ void loop()
   //MAIN PART OF CODE
   if(pause_flag == true)
   {
-    myFile.close();
+              myFile.close();
   }
   else
   {        
@@ -275,59 +275,20 @@ void loop()
         first_power_on = false;
         myFile.rewind();
 
-        //@todo -> this takes much time when file is long
-        // Good option for debugging
-        // Shows if file has too many lines!
-        /*
-        while (myFile.available() > 0)
-        {
-          n = readField(&myFile, line_str, sizeof(line_str), "\n");
-          if (n == 0)
-          {
-            Serial.println("To few lines");
-          }
-          else
-          {
-            //Serial.print("Size of line_str: ");
-            //Serial.println(n);
-            Serial.print("line_str: ");
-            Serial.println(line_str);
-          }
-        }
-        */
-        /*
-        char *p   = line_str;
-        uint8_t i = 0;
-
-        //@todo -> delete everything with time_val
-        
-        while (*p)
-        {
-          if (isdigit(*p) && i < 6)
-          {
-            time_val[i] = strtol(p, &p, 10);
-            Serial.print("timeVal[");
-            Serial.print(i);
-            Serial.print("]: ");
-            Serial.println(time_val[i]);
-            i++;
-          }
-          else
-            p++;
-        }
-        */
       }
       
-      //NAPRAVITI: Da se last_min cita iz neke datoteke na SD kartici, ili neko poredjenje i minuta i sata
-      //@todo Added t.sec == 0 -> test it
+
       if ((t.min % EVERY_X_MINUTES == 0) && (t.min != last_min) && (t.sec == 0))
       {
-
         myFile = SD.open(file_name, FILE_WRITE);
         if(!myFile)
+        {
           led_problem = true;
+        }
         else
+        {
           led_problem = false;
+        }
         //This condition is for case of power losing.
         //Then, Arduino must first check logfile, and in case that there is not data
         //logged with the same hours and minutes, log the newest data.

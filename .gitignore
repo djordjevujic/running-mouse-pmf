@@ -6,3 +6,8 @@
 02_hw/mouse_wheel_v2/Mouse-Wheel-v2-Project.PrjPCBStructure
 02_hw/mouse_wheel_v2/History/Mouse-Wheel-v2-Project.~(1).PrjPCB.Zip
 02_hw/mouse_wheel_v1/History/Mouse-Wheel-Project.~(1).PrjPCB.Zip
+
+04_tools/log_parser/venv*
+04_tools/log_parser/.idea/*
+04_tools/log_parser/__pycache__/*
+04_tools/log_parser/

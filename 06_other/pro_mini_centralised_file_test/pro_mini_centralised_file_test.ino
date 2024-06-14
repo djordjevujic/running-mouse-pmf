@@ -10,8 +10,9 @@
 #include <DS3231.h>  
 
 //include serial while debug mode is ON
-#define DEBUG 6
+#define DEBUG 1
 #define EVERY_X_MINUTES 6
+
 #define RTC_SET_YEAR 'Y'
 #define RTC_SET_MONTH 'M'
 #define RTC_SET_DAY 'D'
@@ -31,16 +32,15 @@ File myFile;
 //RTC Clock
 DS3231  rtc(SDA, SCL);
 Time t;
-Time temp_time;
-
+//
 //Testing existence of minute string in case of power losing
 
 //@todo -> check if size of this string is OKAY
-char line_str[20];     //Must hold one line as a field
-size_t n;         //Length of returned field with delimiter
+//char line_str[20];     //Must hold one line as a field
+//size_t n;         //Length of returned field with delimiter
 
 //This string has to be logged via serial port if something went wrong
-char file_name[13] = "data_log.csv";
+char file_name[13] = "sistem9.csv";
 uint8_t string_len;
 bool file_exists = false; //if file does not exist, then write date,
                           // time and cycles sections at begin of sheet
@@ -134,20 +134,12 @@ void setup() {
     digitalWrite(led_pin_cont, HIGH);
 
     //rtc.setDate(7, 10, 2018);
-    temp_time = rtc.getTime();
-
-    temp_time.min = 0;
-    temp_time.hour = 0;
-    temp_time.sec = 0;
-
-    //rtc.setTime(temp_time.hour, temp_time.min, temp_time.sec);
-    rtc.setTime(0, 0, 0);
 }
 
 void loop()
 {
-  // Setting temporary date and time
-  
+          Serial.println("TST1!");
+          
   #ifdef DEBUG
     uart_read_msg();
   #endif
@@ -162,6 +154,8 @@ void loop()
     btn_state_changed = true;
   }
 
+          Serial.println("TST2!");
+          
   if((millis() - lastDebounceTime) > debounceDelay && btn_state_changed == true)
   {
     if(btn_pause_read != btn_pause_state)
@@ -194,6 +188,8 @@ void loop()
     btn_state_changed = true;
   }
 
+          Serial.println("TST3!");
+
   if((millis() - lastDebounceTime) > debounceDelay && btn_state_changed == true)
   {
     if(btn_cont_read != btn_cont_state)
@@ -219,55 +215,33 @@ void loop()
       btn_state_changed = false;
     }
   }
+
+            Serial.println("TST4!");
+            
   last_btn_cont_state = btn_cont_read;
 
   //MAIN PART OF CODE
   if(pause_flag == true)
   {
+              Serial.println("TST5!");
     myFile.close();
+
+              Serial.println("TST6!");
   }
   else
-  {   
-    
-      rtc.setTime(temp_time.hour, temp_time.min, temp_time.sec);
-      Serial.print("Time str: ");
-      Serial.println(rtc.getTimeStr());
-      
-      rtc.setDate(temp_time.date, temp_time.mon, temp_time.year);
-      Serial.print("Date str: ");
-      Serial.println(rtc.getDateStr());
-    
+  {        
+
+              Serial.println("TST7!");
+              
+      // led on pin 5 will blink if a problem occurs
+      led_problem_blink();
+      digitalWrite(led_pin, led_state);
       
       t = rtc.getTime();
 
-      // Setting temporary date and time for testing
-      temp_time.min++;
-      //Serial.print("Min: ");
-      //Serial.println(temp_time.min);
-      
-      if(temp_time.min > 59)
-      {
-        temp_time.min = 0;
-        temp_time.hour++;
-        Serial.print("Hour: ");
-        Serial.println(temp_time.hour);
-      }
-      
-      if(temp_time.hour > 23)
-      {
-        temp_time.hour = 0;
-        temp_time.date++;
-        Serial.print("Date: ");
-        Serial.println(temp_time.date);
-      }
-      
-      
-      temp_time.sec = 0;
-  
-      // led on pin 5 will blink if a problem occurs
-      //led_problem_blink();
-      //digitalWrite(led_pin, led_state);
-      
+
+          Serial.println("TST8!");
+
       /*
       file_exists = SD.exists(file_name);
       Serial.print("File exists: ");
@@ -290,19 +264,33 @@ void loop()
         #endif
       }
 
-      myFile.close();
-  
-      last_day = t.date;
+                Serial.println("TST9!");
+
+        myFile.close();
+
+          Serial.println("TST10!");
+
+        last_day = t.date;
 
       if (first_power_on == true)
       {
+                  Serial.println("TST11!");
         file_exists = SD.exists(file_name);
         Serial.print("File exists: ");
         Serial.println(file_exists);
     
+          Serial.println("TST12!");
+
         myFile = SD.open(file_name, FILE_WRITE);
+
+                  Serial.println("TST13!");
+
+
         if (!myFile)
         {
+
+          Serial.println("TST14!");
+
           led_problem = true;
           #ifdef DEBUG     
           //Serial.println("SD file" + file_name + " didn't open correctly");
@@ -310,83 +298,37 @@ void loop()
         }
         else
         {
+                    Serial.println("TST15!");
           #ifdef DEBUG
           Serial.println("myFile OPEN OK");
           led_problem = false;
           #endif
         }
         
+                  Serial.println("TST16!");
         first_power_on = false;
         myFile.rewind();
-
-        //@todo -> this takes much time when file is long
-        // Good option for debugging
-        // Shows if file has too many lines!
-        /*
-        while (myFile.available() > 0)
-        {
-          n = readField(&myFile, line_str, sizeof(line_str), "\n");
-          if (n == 0)
-          {
-            Serial.println("To few lines");
-          }
-          else
-          {
-            //Serial.print("Size of line_str: ");
-            //Serial.println(n);
-            Serial.print("line_str: ");
-            Serial.println(line_str);
-          }
-        }
-        */
-        /*
-        char *p   = line_str;
-        uint8_t i = 0;
-
-        //@todo -> delete everything with time_val
-        
-        while (*p)
-        {
-          if (isdigit(*p) && i < 6)
-          {
-            time_val[i] = strtol(p, &p, 10);
-            Serial.print("timeVal[");
-            Serial.print(i);
-            Serial.print("]: ");
-            Serial.println(time_val[i]);
-            i++;
-          }
-          else
-            p++;
-        }
-        */
       }
       
       //NAPRAVITI: Da se last_min cita iz neke datoteke na SD kartici, ili neko poredjenje i minuta i sata
       //@todo Added t.sec == 0 -> test it
-      
-      
-      if ((t.min % EVERY_X_MINUTES == 0) && (t.sec == 0) && (t.min != last_min))
+
+                Serial.println("TST17!");
+
+      if ((t.min % EVERY_X_MINUTES == 0) && (t.min != last_min) && (t.sec == 0))
       {
-    
+          Serial.println("TST18!");
         myFile = SD.open(file_name, FILE_WRITE);
         if(!myFile)
+                  Serial.println("TST19!");
           led_problem = true;
         else
+                  Serial.println("TST20!");
           led_problem = false;
-        //This condition is for case of power losing.
-        //Then, Arduino must first check logfile, and in case that there is not data
-        //logged with the same hours and minutes, log the newest data.
-        /*
-        if (t.hour == time_val[0] && t.min == time_val[1])
-        {
-          //Serial.println("Hours and minutes are equal!");
-          //delay(100);
-        }
-        */
-//        else
-//        {
+
           cli();    //disable interrupt
+
+          Serial.println("TST21!");
 
           myFile.print(String(t.year));
           myFile.print("-");
@@ -445,9 +387,13 @@ void loop()
     
           num_cycles = 0;
           sei();   //enable interrupt
+
+                    Serial.println("TST22!");
+
           last_min = t.min;
           myFile.close();
- //       }
+
+                    Serial.println("TST23!");
       }
   }
   //ako je sisnuto pause, zatvori datoteku
@@ -559,7 +505,7 @@ void led_problem_blink()
       //Serial.println(uart_income_byte, DEC);
     
       switch(uart_income_byte)
-      {
+      {        
         case RTC_GET_DATE:
         {
           Serial.println(rtc.getDateStr());
